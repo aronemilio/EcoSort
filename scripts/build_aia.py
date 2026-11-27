@@ -653,8 +653,8 @@ def build_bky() -> str:
 def main():
     OUT_AIA.parent.mkdir(parents=True, exist_ok=True)
     props = "\n".join([
-        "main=appinventor.ai_aronemilio.EcoSortAI.Screen1",
-        "name=EcoSortAI",
+        "main=appinventor.ai_aronemilio.EcoSortAI_MVP.Screen1",
+        "name=EcoSortAI_MVP",
         "assets=../assets",
         "source=../src",
         "build=../build",
@@ -677,8 +677,8 @@ def main():
 
     with zipfile.ZipFile(OUT_AIA, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("youngandroidproject/project.properties", props)
-        zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI/Screen1.scm", scm)
-        zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI/Screen1.bky", bky)
+        zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI_MVP/Screen1.scm", scm)
+        zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI_MVP/Screen1.bky", bky)
 
     print(f"Generado: {OUT_AIA} ({OUT_AIA.stat().st_size} bytes)")
 
