@@ -1,0 +1,47 @@
+name: EcoSort SDD & Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan for leaked Gemini API Keys
+        run: |
+          if grep -rnE "AIza[0-9A-Za-z_-]{35}" backend/ docs/ qa/ appinventor/ 2>/dev/null; then
+            echo "::error::Se detectó una API Key expuesta en el repositorio. Usa secretos de Cloudflare Worker."
+            exit 1
+          fi
+
+      - name: Validate Cloudflare Worker & NTP RGB Contract
+        run: |
+          node --input-type=module -e '
+            import worker from "./backend/worker.js";
+            const res = await worker.fetch(new Request("https://ecosort.local/?mock=1"), {});
+            const data = await res.json();
+            if (res.status !== 200 || !data.ok || !Array.isArray(data.tacho_rgb) || data.tacho_rgb.length !== 3) {
+              throw new Error("Contrato JSON/RGB roto en worker.js");
+            }
+            console.log("Worker OK:", data.material_base, data.tacho_color);
+          '
+
+      - name: Validate JSON Schemas, QA Matrix & Asset Weight (<50KB)
+        run: |
+          python3 -c '
+          import json, csv, pathlib, sys
+          json.load(open("backend/schema_prompt.json"))
+          mocks = json.load(open("qa/mock_responses.json"))
+          assert len(mocks) >= 3, "Se requieren al menos 3 mocks"
+          rows = list(csv.DictReader(open("qa/matriz_pruebas_campo.csv")))
+          assert len(rows) >= 20, "La matriz QA debe conservar los 20 casos base"
+          for p in pathlib.Path("assets").glob("*"):
+              if p.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg"} and p.name != "logo_512.png":
+                  assert p.stat().st_size <= 51200, f"Asset {p} excede 50 KB ({p.stat().st_size} B)"
+          print("Contratos JSON, CSV y presupuesto de memoria de assets verificados.")
+          '
