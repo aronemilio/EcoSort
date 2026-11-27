@@ -62,6 +62,7 @@ def build_scm() -> str:
             "ActionBar": "True",
             "AppName": "EcoSortAI",
             "BackgroundColor": C_BG,
+            "Icon": "logo_512.png",
             "ScreenOrientation": "portrait",
             "Scrollable": "False",
             "Sizing": "Responsive",
@@ -679,6 +680,9 @@ def main():
         zf.writestr("youngandroidproject/project.properties", props)
         zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI_MVP/Screen1.scm", scm)
         zf.writestr("src/appinventor/ai_aronemilio/EcoSortAI_MVP/Screen1.bky", bky)
+        logo_path = ROOT / "assets" / "logo_512.png"
+        if logo_path.exists():
+            zf.write(logo_path, "assets/logo_512.png")
 
     print(f"Generado: {OUT_AIA} ({OUT_AIA.stat().st_size} bytes)")
 
